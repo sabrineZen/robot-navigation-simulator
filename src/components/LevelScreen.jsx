@@ -163,6 +163,7 @@ export default function LevelScreen({ level, onBackToHome }) {
   }, [m, level]);
 
   function handleToggleObstacle(idx, shouldBlock) {
+    if (level === 1) return;
     if (idx === startIdx || idx === goalIdx || idx === robotRef.current) return;
 
     const nextGrid = new Uint8Array(gridRef.current);
