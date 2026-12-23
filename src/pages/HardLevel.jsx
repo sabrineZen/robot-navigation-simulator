@@ -1,9 +1,7 @@
+import NavigationLevel from "../NavigationLevel";
+
 function HardLevel() {
-    return (
-        <main className="easy-level">
-            <h1>Niveau difficile</h1>
-        </main>
-    )
+    return <NavigationLevel level="hard" />;
 }
 
-export default HardLevel
+export default HardLevel;

@@ -13,6 +13,7 @@ function App() {
     <>
        <BrowserRouter>
       <Routes>
+        <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/medium-level" element={<MediumLevel />} />
         <Route path="/hard-level" element={<HardLevel />} />

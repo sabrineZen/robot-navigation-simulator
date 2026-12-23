@@ -1,0 +1,347 @@
+.navigation-level {
+    width: min(100% - 40px, 1360px);
+    margin: 0 auto;
+    padding: 32px 0 42px;
+}
+
+.simulator-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.simulator-back {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg-secondary);
+    color: var(--text);
+}
+
+.simulator-back:hover {
+    border-color: var(--cyan);
+    color: var(--text-h);
+}
+
+.simulator-eyebrow {
+    margin-bottom: 6px;
+    color: var(--cyan);
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.simulator-header h1 {
+    margin-bottom: 7px;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.simulator-player {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 5px 10px;
+    border: 1px solid rgba(0, 207, 255, 0.3);
+    border-radius: 999px;
+    background: rgba(0, 207, 255, 0.08);
+    color: #9af0ff;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.simulator-intro,
+.board-hint {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.simulator-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    align-items: start;
+    gap: 18px;
+}
+
+.board-panel,
+.control-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(10, 29, 53, 0.88);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+}
+
+.board-panel {
+    min-width: 0;
+    padding: 16px;
+}
+
+.board-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    color: var(--text-h);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #9af0c1;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.status-pill--blocked {
+    color: #ff9a9a;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+}
+
+.navigation-grid {
+    position: relative;
+    display: grid;
+    width: min(100%, 790px);
+    aspect-ratio: 1;
+    grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--grid-size), minmax(0, 1fr));
+    gap: 1px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid rgba(95, 155, 201, 0.42);
+    background: rgba(95, 155, 201, 0.32);
+    touch-action: manipulation;
+}
+
+.grid-cell {
+    z-index: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #0a1e35;
+    color: #fff;
+    font-size: clamp(5px, 0.8vw, 10px);
+    font-weight: 800;
+}
+
+.grid-cell:focus-visible {
+    z-index: 4;
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+
+.grid-cell--path {
+    background: rgba(0, 207, 255, 0.17);
+}
+
+.grid-cell--obstacle {
+    background: #53677d;
+    box-shadow: inset 0 0 0 1px rgba(205, 221, 239, 0.15);
+}
+
+.grid-cell--start {
+    background: #167bff;
+}
+
+.grid-cell--goal {
+    background: #a34bff;
+}
+
+.grid-cell--robot {
+    z-index: 3;
+    background: #00cfff;
+    color: #07182f;
+}
+
+.path-overlay {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.path-overlay polyline {
+    fill: none;
+    stroke: #42f5c5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 0.2;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 2px rgba(66, 245, 197, 0.9));
+}
+
+.board-hint {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 0.76rem;
+}
+
+.control-panel {
+    display: grid;
+    gap: 14px;
+}
+
+.control-card {
+    padding: 17px;
+}
+
+.control-card h2 {
+    margin-bottom: 14px;
+    font-size: 1rem;
+}
+
+.control-actions {
+    display: grid;
+    gap: 9px;
+}
+
+.control-button {
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #0a213d;
+    color: var(--text);
+    font-size: 0.84rem;
+    text-align: left;
+}
+
+.control-button:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: #103052;
+    color: var(--text-h);
+}
+
+.control-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.48;
+}
+
+.control-button--primary {
+    border-color: transparent;
+    background: linear-gradient(100deg, #087eae, #3864c7);
+    color: #fff;
+    font-weight: 700;
+}
+
+.control-button--quiet {
+    color: var(--text-muted);
+}
+
+.metrics-list {
+    display: grid;
+    gap: 0;
+}
+
+.metrics-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(23, 70, 107, 0.7);
+}
+
+.metrics-list > div:last-child {
+    border-bottom: 0;
+}
+
+.metrics-list dt {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.metrics-list dd {
+    color: var(--text-h);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+}
+
+.metrics-list .metric-status--ok {
+    color: #9af0c1;
+}
+
+.metrics-list .metric-status--over {
+    color: #ff9a9a;
+}
+
+.replan-note {
+    padding: 12px 14px;
+    border-left: 2px solid var(--cyan);
+    background: rgba(0, 207, 255, 0.06);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .simulator-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .control-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .replan-note {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .navigation-level {
+        width: min(100% - 24px, 1360px);
+        padding-top: 22px;
+    }
+
+    .simulator-header {
+        gap: 12px;
+    }
+
+    .simulator-back {
+        padding: 9px;
+        font-size: 0.8rem;
+    }
+
+    .simulator-intro {
+        font-size: 0.8rem;
+    }
+
+    .board-panel {
+        padding: 10px;
+    }
+
+    .board-heading {
+        align-items: flex-start;
+        font-size: 0.78rem;
+    }
+
+    .status-pill {
+        font-size: 0.68rem;
+    }
+
+    .control-panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .replan-note {
+        grid-column: auto;
+    }
+}

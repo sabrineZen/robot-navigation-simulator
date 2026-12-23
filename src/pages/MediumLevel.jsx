@@ -1,9 +1,7 @@
+import NavigationLevel from "../NavigationLevel";
+
 function MediumLevel() {
-    return (
-        <main className="medium-level">
-            <h1>Niveau intermediaire</h1>
-        </main>
-    )
+    return <NavigationLevel level="medium" />;
 }
 
 export default MediumLevel

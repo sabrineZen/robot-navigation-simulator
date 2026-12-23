@@ -1,9 +1,7 @@
+import NavigationLevel from "../NavigationLevel";
+
 function EasyLevel() {
-    return (
-        <main className="easy-level">
-            <h1>Niveau facile</h1>
-        </main>
-    )
+    return <NavigationLevel level="easy" />;
 }
 
 export default EasyLevel

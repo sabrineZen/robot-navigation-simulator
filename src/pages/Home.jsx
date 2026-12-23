@@ -15,6 +15,7 @@ function Home() {
         event.preventDefault();
 
         const player = playerName.trim();
+        sessionStorage.setItem("playerName", player);
 
         // Vérification du niveau sélectionné
         let selectedLevel = "";
