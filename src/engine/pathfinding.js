@@ -1,13 +1,11 @@
 import { MinHeap } from "./minHeap.js";
 import { getWalkableNeighbors, indexToXY } from "./grid.js";
 
-
 export function manhattanDistance(idxA, idxB, m) {
   const a = indexToXY(idxA, m);
   const b = indexToXY(idxB, m);
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
-
 
 function reconstructPath(parent, startIdx, goalIdx) {
   if (startIdx === goalIdx) return [startIdx];
@@ -30,7 +28,6 @@ function reconstructPath(parent, startIdx, goalIdx) {
   return path;
 }
 
-
 export function findPathAStar(grid, m, startIdx, goalIdx) {
   const t0 = performance.now();
   const totalCells = m * m;
@@ -48,16 +45,13 @@ export function findPathAStar(grid, m, startIdx, goalIdx) {
     return { path: [startIdx], exploredCount: 1, elapsedMs: performance.now() - t0 };
   }
 
-  
   const gScore = new Float64Array(totalCells);
   gScore.fill(Infinity);
   gScore[startIdx] = 0;
 
-
   const parent = new Int32Array(totalCells);
   parent.fill(-1);
 
- 
   const closed = new Uint8Array(totalCells);
 
   const openSet = new MinHeap();
@@ -73,9 +67,8 @@ export function findPathAStar(grid, m, startIdx, goalIdx) {
     exploredCount++;
 
     if (current === goalIdx) {
-      const path = reconstructPath(parent, startIdx, goalIdx);
       return {
-        path,
+        path: reconstructPath(parent, startIdx, goalIdx),
         exploredCount,
         elapsedMs: performance.now() - t0,
       };
@@ -90,8 +83,7 @@ export function findPathAStar(grid, m, startIdx, goalIdx) {
       if (tentativeG < gScore[nextIdx]) {
         parent[nextIdx] = current;
         gScore[nextIdx] = tentativeG;
-        const fScore = tentativeG + manhattanDistance(nextIdx, goalIdx, m);
-        openSet.push(nextIdx, fScore);
+        openSet.push(nextIdx, tentativeG + manhattanDistance(nextIdx, goalIdx, m));
       }
     }
   }
@@ -103,13 +95,17 @@ export function findPathAStar(grid, m, startIdx, goalIdx) {
   };
 }
 
-
 export function findLocalPath(grid, m, startIdx, goalIdx, maxExpanded = 1800) {
   const t0 = performance.now();
   const totalCells = m * m;
 
   if (startIdx === goalIdx) {
-    return { path: [startIdx], exploredCount: 1, elapsedMs: performance.now() - t0, exhausted: false };
+    return {
+      path: [startIdx],
+      exploredCount: 1,
+      elapsedMs: performance.now() - t0,
+      exhausted: false,
+    };
   }
 
   const gScore = new Float64Array(totalCells);
@@ -131,7 +127,7 @@ export function findLocalPath(grid, m, startIdx, goalIdx, maxExpanded = 1800) {
         path: [],
         exploredCount,
         elapsedMs: performance.now() - t0,
-        exhausted: true, 
+        exhausted: true,
       };
     }
 
@@ -162,9 +158,13 @@ export function findLocalPath(grid, m, startIdx, goalIdx, maxExpanded = 1800) {
     }
   }
 
-  return { path: [], exploredCount, elapsedMs: performance.now() - t0, exhausted: false };
+  return {
+    path: [],
+    exploredCount,
+    elapsedMs: performance.now() - t0,
+    exhausted: false,
+  };
 }
-
 
 export function findPathByLevel({
   level = 3,
@@ -179,7 +179,7 @@ export function findPathByLevel({
 
   if (level === 3 && isRecalculation && obstacleDensity <= 0.25 && dist <= m) {
     const localRes = findLocalPath(grid, m, startIdx, goalIdx, Math.min(2500, m * m));
-    if (!localRes.exhausted) {
+    if (!localRes.exhausted && localRes.path.length > 0) {
       return {
         ...localRes,
         strategyUsed: "Locale bornée (Niveau 3)",

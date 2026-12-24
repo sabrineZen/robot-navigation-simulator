@@ -18,13 +18,28 @@ export default function GridCanvas({
 
   const cellSize = canvasSize / m;
 
+  function drawStart(ctx, cx, cy, size) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const r = Math.max(4, size * 0.42);
+
+    ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = Math.max(1.4, r * 0.2);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function drawRobot(ctx, cx, cy, size) {
     ctx.save();
     ctx.translate(cx, cy);
 
     const r = Math.max(5.5, size * 0.52);
 
-    
     const glow = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 2.1);
     glow.addColorStop(0, "rgba(56, 189, 248, 0.65)");
     glow.addColorStop(1, "rgba(56, 189, 248, 0)");
@@ -33,7 +48,6 @@ export default function GridCanvas({
     ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2);
     ctx.fill();
 
-    
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = Math.max(1.8, r * 0.18);
     ctx.beginPath();
@@ -46,12 +60,10 @@ export default function GridCanvas({
     ctx.arc(0, -r * 1.52, Math.max(2.6, r * 0.26), 0, Math.PI * 2);
     ctx.fill();
 
- 
     ctx.fillStyle = "#0ea5e9";
     ctx.fillRect(-r * 1.25, -r * 0.3, r * 0.28, r * 0.6);
     ctx.fillRect(r * 0.97, -r * 0.3, r * 0.28, r * 0.6);
 
-    
     const headW = r * 1.95;
     const headH = r * 1.65;
     ctx.fillStyle = "#ffffff";
@@ -62,7 +74,6 @@ export default function GridCanvas({
     ctx.fill();
     ctx.stroke();
 
-   
     const visorW = headW * 0.8;
     const visorH = headH * 0.5;
     ctx.fillStyle = "#0f172a";
@@ -70,7 +81,6 @@ export default function GridCanvas({
     ctx.roundRect(-visorW / 2, -visorH / 2 - r * 0.04, visorW, visorH, r * 0.22);
     ctx.fill();
 
-    
     ctx.fillStyle = "#22d3ee";
     const eyeX = visorW * 0.24;
     const eyeR = Math.max(1.8, r * 0.22);
@@ -79,7 +89,6 @@ export default function GridCanvas({
     ctx.arc(eyeX, -r * 0.04, eyeR, 0, Math.PI * 2);
     ctx.fill();
 
-   
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = Math.max(1.2, r * 0.14);
     ctx.beginPath();
@@ -134,11 +143,9 @@ export default function GridCanvas({
     const ctx = canvas.getContext("2d");
     ctx.scale(dpr, dpr);
 
-   
     ctx.fillStyle = "#070c18";
     ctx.fillRect(0, 0, canvasSize, canvasSize);
 
-    
     ctx.strokeStyle = "rgba(100, 116, 139, 0.25)";
     ctx.lineWidth = 0.8;
     ctx.beginPath();
@@ -151,7 +158,6 @@ export default function GridCanvas({
     }
     ctx.stroke();
 
-    
     if (trail && trail.length > 0) {
       ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
       for (const idx of trail) {
@@ -160,7 +166,6 @@ export default function GridCanvas({
       }
     }
 
-   
     const pad = Math.max(0.7, cellSize * 0.1);
     const obsSize = Math.max(2, cellSize - pad * 2);
     const obsRadius = Math.min(4, obsSize * 0.25);
@@ -182,7 +187,6 @@ export default function GridCanvas({
       }
     }
 
-    
     if (path && path.length > 1) {
       ctx.save();
       ctx.lineCap = "round";
@@ -206,13 +210,16 @@ export default function GridCanvas({
       ctx.restore();
     }
 
-    // 6. Cible
+    if (startIdx != null) {
+      const s = indexToXY(startIdx, m);
+      drawStart(ctx, (s.x + 0.5) * cellSize, (s.y + 0.5) * cellSize, cellSize);
+    }
+
     if (goalIdx != null) {
       const g = indexToXY(goalIdx, m);
       drawGoal(ctx, (g.x + 0.5) * cellSize, (g.y + 0.5) * cellSize, cellSize);
     }
 
-    // 7. Robot
     if (robotIdx != null) {
       const r = indexToXY(robotIdx, m);
       drawRobot(ctx, (r.x + 0.5) * cellSize, (r.y + 0.5) * cellSize, cellSize);
