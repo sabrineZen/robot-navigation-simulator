@@ -15,7 +15,7 @@ import { getMaxAllowedTimeMs, runBenchmark } from "../engine/benchmark.js";
 const LEVEL_HEADER = {
   1: {
     label: "Niveau 1 • Obstacles fixes",
-    hint: "Dessine ou efface des obstacles à la souris, puis clique sur Démarrer.",
+    hint: "Dessine ou efface des obstacles avant de démarrer, puis clique sur Démarrer.",
   },
   2: {
     label: "Niveau 2 • Obstacles dynamiques",
@@ -27,37 +27,66 @@ const LEVEL_HEADER = {
   },
 };
 
+function sliderFill(value, min, max) {
+  return `${Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100))}%`;
+}
+
+function buildInitialLevelState(level, m, density) {
+  const g = createGrid(m);
+  const sIdx = xyToIndex(0, 0, m);
+  const gIdx = xyToIndex(m - 1, m - 1, m);
+  randomizeObstacles(g, density, new Set([sIdx, gIdx]));
+  clearAroundStartAndGoal(g, m, sIdx, gIdx);
+
+  const res = findPathByLevel({
+    level,
+    grid: g,
+    m,
+    startIdx: sIdx,
+    goalIdx: gIdx,
+    isRecalculation: false,
+    obstacleDensity: density,
+  });
+
+  const nextPath = Array.isArray(res?.path) ? res.path : [];
+  return {
+    grid: g,
+    startIdx: sIdx,
+    goalIdx: gIdx,
+    path: nextPath,
+    metrics: {
+      elapsedMs: Number((res?.elapsedMs ?? 0).toFixed(3)),
+      exploredCount: res?.exploredCount ?? 0,
+      strategyUsed: res?.strategyUsed ?? "—",
+    },
+    statusMsg:
+      nextPath.length > 0
+        ? `Chemin prêt (${nextPath.length} cases). Clique sur Démarrer.`
+        : "Aucun chemin initial — clique sur Grille vide ou Nouvelle grille.",
+  };
+}
+
 export default function LevelScreen({ level, onBackToHome }) {
   const [m, setM] = useState(60);
   const [density, setDensity] = useState(0.06);
   const [dynamicRate, setDynamicRate] = useState(0.15);
   const [stepMs, setStepMs] = useState(40);
 
+  const initialState = useMemo(() => buildInitialLevelState(level, 60, 0.06), [level]);
   const startIdx = useMemo(() => xyToIndex(0, 0, m), [m]);
   const goalIdx = useMemo(() => xyToIndex(m - 1, m - 1, m), [m]);
   const protectedIndices = useMemo(() => new Set([startIdx, goalIdx]), [startIdx, goalIdx]);
 
-  const [grid, setGrid] = useState(() => {
-    const g = createGrid(60);
-    const s = xyToIndex(0, 0, 60);
-    const gl = xyToIndex(59, 59, 60);
-    randomizeObstacles(g, 0.06, new Set([s, gl]));
-    clearAroundStartAndGoal(g, 60, s, gl);
-    return g;
-  });
-
+  const [grid, setGrid] = useState(initialState.grid);
   const [robotIdx, setRobotIdx] = useState(startIdx);
-  const [path, setPath] = useState([]);
+  const [path, setPath] = useState(initialState.path);
   const [trail, setTrail] = useState([startIdx]);
   const [isRunning, setIsRunning] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("Prêt");
-  const [metrics, setMetrics] = useState({
-    elapsedMs: 0,
-    exploredCount: 0,
-    strategyUsed: "—",
-  });
+  const [statusMsg, setStatusMsg] = useState(initialState.statusMsg);
+  const [metrics, setMetrics] = useState(initialState.metrics);
   const [benchResult, setBenchResult] = useState(null);
 
+  const isFirstMountRef = useRef(true);
   const gridRef = useRef(grid);
   const pathRef = useRef(path);
   const robotRef = useRef(robotIdx);
@@ -74,29 +103,29 @@ export default function LevelScreen({ level, onBackToHome }) {
       m,
       startIdx: fromIdx,
       goalIdx,
-      protectedIndices,
       isRecalculation,
       obstacleDensity: density,
     });
 
-    setPath(res.path);
-    pathRef.current = res.path;
+    const nextPath = Array.isArray(res?.path) ? res.path : [];
+    setPath(nextPath);
+    pathRef.current = nextPath;
 
     setMetrics({
-      elapsedMs: Number(res.elapsedMs.toFixed(3)),
-      exploredCount: res.exploredCount,
-      strategyUsed: res.strategyUsed,
+      elapsedMs: Number((res?.elapsedMs ?? 0).toFixed(3)),
+      exploredCount: res?.exploredCount ?? 0,
+      strategyUsed: res?.strategyUsed ?? "—",
     });
 
-    if (!res.path || res.path.length === 0) {
+    if (nextPath.length === 0) {
       setStatusMsg(
-        `Aucun chemin (${res.exploredCount} cases explorées). Clique sur "Grille vide" ou libère un passage.`
+        `Aucun chemin (${res?.exploredCount ?? 0} cases explorées). Clique sur "Grille vide" ou libère un passage.`
       );
     } else {
-      setStatusMsg(`Chemin trouvé (${res.path.length} cases) — ${res.strategyUsed}`);
+      setStatusMsg(`Chemin trouvé (${nextPath.length} cases) — ${res.strategyUsed}`);
     }
 
-    return res.path;
+    return nextPath;
   }
 
   function applyGridAndCompute(nextGrid, resetRobotToStart = true) {
@@ -112,43 +141,20 @@ export default function LevelScreen({ level, onBackToHome }) {
   }
 
   function resetLevel(nextM = m, nextDensity = density) {
-    const g = createGrid(nextM);
-    const sIdx = xyToIndex(0, 0, nextM);
-    const gIdx = xyToIndex(nextM - 1, nextM - 1, nextM);
-    randomizeObstacles(g, nextDensity, new Set([sIdx, gIdx]));
-    clearAroundStartAndGoal(g, nextM, sIdx, gIdx);
+    const nextState = buildInitialLevelState(level, nextM, nextDensity);
+    const sIdx = nextState.startIdx;
 
     setIsRunning(false);
-    setGrid(g);
-    gridRef.current = g;
+    setGrid(nextState.grid);
+    gridRef.current = nextState.grid;
     setRobotIdx(sIdx);
     robotRef.current = sIdx;
+    setPath(nextState.path);
+    pathRef.current = nextState.path;
     setTrail([sIdx]);
     setBenchResult(null);
-
-    const res = findPathByLevel({
-      level,
-      grid: g,
-      m: nextM,
-      startIdx: sIdx,
-      goalIdx: gIdx,
-      protectedIndices: new Set([sIdx, gIdx]),
-      isRecalculation: false,
-      obstacleDensity: nextDensity,
-    });
-
-    setPath(res.path);
-    pathRef.current = res.path;
-    setMetrics({
-      elapsedMs: Number(res.elapsedMs.toFixed(3)),
-      exploredCount: res.exploredCount,
-      strategyUsed: res.strategyUsed,
-    });
-    setStatusMsg(
-      res.path.length > 0
-        ? `Chemin prêt (${res.path.length} cases). Clique sur Démarrer.`
-        : "Aucun chemin initial — clique sur Grille vide ou Nouvelle grille."
-    );
+    setMetrics(nextState.metrics);
+    setStatusMsg(nextState.statusMsg);
   }
 
   function handleClearGrid() {
@@ -158,12 +164,16 @@ export default function LevelScreen({ level, onBackToHome }) {
   }
 
   useEffect(() => {
+    if (isFirstMountRef.current) {
+      isFirstMountRef.current = false;
+      return;
+    }
     resetLevel(m, density);
-    
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m, level]);
 
   function handleToggleObstacle(idx, shouldBlock) {
-    if (level === 1) return;
+    if (level === 1 && isRunning) return;
     if (idx === startIdx || idx === goalIdx || idx === robotRef.current) return;
 
     const nextGrid = new Uint8Array(gridRef.current);
@@ -239,14 +249,15 @@ export default function LevelScreen({ level, onBackToHome }) {
         gridRef.current = workingGrid;
       }
 
-      const trimmedPath = currentPath.slice(currentPath.indexOf(nextStep));
+      const stepPos = currentPath.indexOf(nextStep);
+      const trimmedPath = stepPos >= 0 ? currentPath.slice(stepPos) : currentPath.slice(1);
       setPath(trimmedPath);
       pathRef.current = trimmedPath;
 
       setRobotIdx(nextStep);
       robotRef.current = nextStep;
       setTrail((prev) => [...prev, nextStep]);
-      setStatusMsg(`En cours... (${trimmedPath.length - 1} pas restants)`);
+      setStatusMsg(`En cours... (${Math.max(0, trimmedPath.length - 1)} pas restants)`);
 
       if (nextStep === goalIdx) {
         setIsRunning(false);
@@ -263,14 +274,13 @@ export default function LevelScreen({ level, onBackToHome }) {
       m,
       density,
       runs: 25,
-      pathfinder: (g, dim, s, gl, prot) =>
+      pathfinder: (g, dim, s, gl) =>
         findPathByLevel({
           level,
           grid: g,
           m: dim,
           startIdx: s,
           goalIdx: gl,
-          protectedIndices: prot,
           isRecalculation: false,
           obstacleDensity: density,
         }),
@@ -300,22 +310,21 @@ export default function LevelScreen({ level, onBackToHome }) {
           gap: "12px",
         }}
       >
-        <div>
+       <div>
           <h1 style={{ margin: 0, fontSize: "1.45rem" }}>{LEVEL_HEADER[level].label}</h1>
           <p style={{ margin: "4px 0 0", color: "#94a3b8", fontSize: "0.9rem" }}>
             {LEVEL_HEADER[level].hint}
           </p>
         </div>
-
-        <button
+       <button
           type="button"
           onClick={onBackToHome}
           style={{
             padding: "9px 15px",
             borderRadius: "10px",
-            border: "1px solid #334155",
-            background: "#0f172a",
-            color: "#e2e8f0",
+            border: "1px solid #f59e0b",
+            background: "rgba(245, 158, 11, 0.1)",
+            color: "#fbbf24",
             fontWeight: 600,
             cursor: "pointer",
           }}
@@ -409,26 +418,36 @@ export default function LevelScreen({ level, onBackToHome }) {
             </button>
           </div>
 
-          <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.88rem" }}>
-            Taille de la grille : <strong>{m} × {m}</strong>
+          <label className="sim-control">
+            <span className="sim-control__top">
+              <span>Taille de la grille</span>
+              <strong className="sim-control__badge">{m} × {m}</strong>
+            </span>
             <input
+              className="sim-slider"
               type="range"
               min={60}
               max={120}
               step={10}
               value={m}
+              style={{ "--fill": sliderFill(m, 60, 120) }}
               onChange={(e) => setM(Number(e.target.value))}
             />
           </label>
 
-          <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.88rem" }}>
-            Densité d'obstacles : <strong>{Math.round(density * 100)}%</strong>
+          <label className="sim-control">
+            <span className="sim-control__top">
+              <span>Densité d&apos;obstacles</span>
+              <strong className="sim-control__badge">{Math.round(density * 100)}%</strong>
+            </span>
             <input
+              className="sim-slider"
               type="range"
               min={0.02}
               max={0.25}
               step={0.01}
               value={density}
+              style={{ "--fill": sliderFill(density, 0.02, 0.25) }}
               onChange={(e) => {
                 const nextD = Number(e.target.value);
                 setDensity(nextD);
@@ -437,27 +456,37 @@ export default function LevelScreen({ level, onBackToHome }) {
             />
           </label>
 
-          <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.88rem" }}>
-            Vitesse du robot : <strong>{stepMs} ms / case</strong>
+          <label className="sim-control">
+            <span className="sim-control__top">
+              <span>Vitesse du robot</span>
+              <strong className="sim-control__badge">{stepMs} ms</strong>
+            </span>
             <input
+              className="sim-slider"
               type="range"
               min={20}
               max={150}
               step={5}
               value={stepMs}
+              style={{ "--fill": sliderFill(stepMs, 20, 150) }}
               onChange={(e) => setStepMs(Number(e.target.value))}
             />
           </label>
 
           {level >= 2 && (
-            <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.88rem" }}>
-              Fréquence obstacles dynamiques : <strong>{Math.round(dynamicRate * 100)}%</strong>
+            <label className="sim-control">
+              <span className="sim-control__top">
+                <span>Fréquence obstacles dynamiques</span>
+                <strong className="sim-control__badge">{Math.round(dynamicRate * 100)}%</strong>
+              </span>
               <input
+                className="sim-slider"
                 type="range"
                 min={0.05}
                 max={0.7}
                 step={0.05}
                 value={dynamicRate}
+                style={{ "--fill": sliderFill(dynamicRate, 0.05, 0.7) }}
                 onChange={(e) => setDynamicRate(Number(e.target.value))}
               />
             </label>

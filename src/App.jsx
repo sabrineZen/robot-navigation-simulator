@@ -5,13 +5,23 @@ import LevelScreen from "./components/LevelScreen.jsx";
 export default function App() {
   const [selectedLevel, setSelectedLevel] = useState(1);
   const [activeScreen, setActiveScreen] = useState("home"); // "home" | "level"
+  const [playerName, setPlayerName] = useState(() => {
+    try {
+      return sessionStorage.getItem("playerName") || "";
+    } catch {
+      return "";
+    }
+  });
 
   if (activeScreen === "home") {
     return (
       <HomeScreen
         selectedLevel={selectedLevel}
+        playerName={playerName}
+        onPlayerNameChange={setPlayerName}
         onSelectLevel={setSelectedLevel}
-        onStart={(lvl) => {
+        onStart={(lvl, name) => {
+          if (typeof name === "string") setPlayerName(name);
           setSelectedLevel(lvl);
           setActiveScreen("level");
         }}
@@ -22,6 +32,7 @@ export default function App() {
   return (
     <LevelScreen
       level={selectedLevel}
+      playerName={playerName}
       onBackToHome={() => setActiveScreen("home")}
     />
   );

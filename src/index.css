@@ -1,4 +1,3 @@
-
 :root {
     /* Background */
     --bg: #07182F;
@@ -76,4 +75,93 @@ a {
 
 h1, h2, h3, h4 {
     color: var(--text-h);
+}
+
+.sim-control {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sim-control:focus-within {
+    border-color: rgba(0, 207, 255, 0.65);
+    box-shadow: 0 0 0 3px rgba(0, 207, 255, 0.12);
+}
+
+.sim-control__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.87rem;
+    color: #cbd5e1;
+}
+
+.sim-control__badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+}
+
+.sim-slider {
+    --fill: 0%;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(
+        90deg,
+        #38bdf8 0%,
+        #00cfff var(--fill),
+        rgba(30, 41, 59, 0.95) var(--fill),
+        rgba(30, 41, 59, 0.95) 100%
+    );
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    outline: none;
+    cursor: ew-resize;
+}
+
+.sim-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 3px solid #00cfff;
+    box-shadow: 0 0 0 4px rgba(0, 207, 255, 0.2), 0 4px 12px rgba(2, 6, 23, 0.7);
+    cursor: grab;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.sim-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(0, 207, 255, 0.28), 0 0 14px rgba(0, 207, 255, 0.65);
+}
+
+.sim-slider::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.05);
+}
+
+.sim-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 3px solid #00cfff;
+    box-shadow: 0 0 0 4px rgba(0, 207, 255, 0.2), 0 4px 12px rgba(2, 6, 23, 0.7);
+    cursor: grab;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
